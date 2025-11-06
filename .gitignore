@@ -416,3 +416,5 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+/src/OTelSample/Properties/ServiceDependencies/SampleTestApp - Zip Deploy
+/src/OTelSample/Properties
