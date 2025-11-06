@@ -1,19 +1,19 @@
 ---
-description: This end-to-end Python sample demonstrates distributed tracing with OpenTelemetry across multiple Azure Functions in a Flex Consumption plan app with Service Bus integration and virtual network security.
+description: This end-to-end .NET sample demonstrates distributed tracing with OpenTelemetry across multiple Azure Functions in a Flex Consumption plan app with Service Bus integration and virtual network security.
 page_type: sample
 products:
 - azure-functions
 - azure
-urlFragment: functions-quickstart-python-azd-otel
+urlFragment: functions-quickstart-dotnet-azd-otel
 languages:
-- python
+- csharp
 - bicep
 - azdeveloper
 ---
 
-# Azure Functions Python Service Bus Trigger with OpenTelemetry Distributed Tracing using Azure Developer CLI
+# Azure Functions .NET Service Bus Trigger with OpenTelemetry Distributed Tracing using Azure Developer CLI
 
-This template repository contains a Service Bus trigger reference sample for functions written in Python and deployed to Azure using the Azure Developer CLI (`azd`). The sample demonstrates distributed tracing using OpenTelemetry across multiple Azure Functions and includes managed identity and virtual network integration for secure deployment by default. This sample demonstrates these key features:
+This template repository contains a Service Bus trigger reference sample for functions written in .NET (C#) and deployed to Azure using the Azure Developer CLI (`azd`). The sample demonstrates distributed tracing using OpenTelemetry across multiple Azure Functions and includes managed identity and virtual network integration for secure deployment by default. This sample demonstrates these key features:
 
 * **Distributed tracing with OpenTelemetry**. The sample shows how to trace requests across multiple Azure Functions using OpenTelemetry integration, providing end-to-end visibility into function execution flows.
 * **Virtual network integration**. The Service Bus that this Flex Consumption app reads events from is secured behind a private endpoint. The function app can read events from it because it is configured with VNet integration. All connections to Service Bus and to the storage account associated with the Flex Consumption app also use managed identity connections instead of connection strings.
@@ -27,12 +27,12 @@ This sample demonstrates distributed tracing across multiple Azure Functions wit
 
 ## Prerequisites
 
-+ [Python 3.11 or later](https://www.python.org/downloads/)
-+ [Azure Functions Core Tools](https://learn.microsoft.com/azure/azure-functions/functions-run-local?tabs=v4%2Clinux%2Cpython%2Cportal%2Cbash#install-the-azure-functions-core-tools)
++ [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
++ [Azure Functions Core Tools](https://learn.microsoft.com/azure/azure-functions/functions-run-local?tabs=v4%2Clinux%2Ccsharp%2Cportal%2Cbash#install-the-azure-functions-core-tools)
 + To use Visual Studio Code to run and debug locally:
   + [Visual Studio Code](https://code.visualstudio.com/)
   + [Azure Functions extension](https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-azurefunctions)
-  + [Python extension](https://marketplace.visualstudio.com/items?itemName=ms-python.python)
+  + [C# Dev Kit extension](https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.csdevkit)
 + [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) (for deployment)
 + [Azure Developer CLI](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd?tabs=winget-windows%2Cbrew-mac%2Cscript-linux&pivots=os-windows)
 + An Azure subscription with Microsoft.Web and Microsoft.App [registered resource providers](https://learn.microsoft.com/azure/azure-resource-manager/management/resource-providers-and-types#register-resource-provider)
@@ -44,7 +44,7 @@ You can initialize a project from this `azd` template in one of these ways:
 + Use this `azd init` command from an empty local (root) folder:
 
     ```shell
-    azd init --template functions-quickstart-python-azd-otel
+    azd init --template functions-quickstart-dotnet-azd-otel
     ```
 
     Supply an environment name, such as `flexquickstart` when prompted. In `azd`, the environment is used to maintain a unique deployment context for your app.
@@ -52,47 +52,34 @@ You can initialize a project from this `azd` template in one of these ways:
 + Clone the GitHub template repository locally using the `git clone` command:
 
     ```shell
-    git clone https://github.com/Azure-Samples/functions-quickstart-python-azd-otel.git
-    cd functions-quickstart-python-azd-otel
+    git clone https://github.com/Azure-Samples/functions-quickstart-dotnet-azd-otel.git
+    cd functions-quickstart-dotnet-azd-otel
     ```
 
     You can also clone the repository from your own fork in GitHub.
 
 ## Prepare your local environment
 
-1. Navigate to the `src` app folder and create a file in that folder named `local.settings.json` that contains this JSON data:
+1. Navigate to the `src/OTelSample` app folder and create a file in that folder named `local.settings.json` that contains this JSON data:
 
     ```json
     {
         "IsEncrypted": false,
         "Values": {
             "AzureWebJobsStorage": "UseDevelopmentStorage=true",
-            "FUNCTIONS_WORKER_RUNTIME": "python",
-            "ServiceBusConnection": "",
+            "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+            "ServiceBusConnection__fullyQualifiedNamespace": "",
             "ServiceBusQueueName": "testqueue"
         }
     }
     ```
 
     > [!NOTE]
-    > The `ServiceBusConnection` will be empty for local development. You'll need an actual Service Bus connection for full testing, which will be provided after deployment to Azure.
-
-2. (Optional) Create a Python virtual environment and activate it:
-
-    ```shell
-    python -m venv .venv
-    source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-    ```
-
-3. Install the required Python packages:
-
-    ```shell
-    pip install -r src/requirements.txt
-    ```
+    > The `ServiceBusConnection__fullyQualifiedNamespace` will be empty for local development. You'll need an actual Service Bus connection for full testing, which will be provided after deployment to Azure.
 
 ## Run your app from the terminal
 
-1. From the `src` folder, run this command to start the Functions host locally:
+1. From the `src/OTelSample` folder, run this command to start the Functions host locally:
 
     ```shell
     func start
@@ -105,9 +92,9 @@ You can initialize a project from this `azd` template in one of these ways:
 
     ```
     Functions:
-        first_http_function: [GET,POST] http://localhost:7071/api/first_http_function
-        second_http_function: [GET,POST] http://localhost:7071/api/second_http_function
-        servicebus_queue_trigger: serviceBusQueueTrigger
+        FirstHttpTrigger: [GET,POST] http://localhost:7071/api/FirstHttpTrigger
+        SecondHttpTrigger: [GET,POST] http://localhost:7071/api/SecondHttpTrigger
+        ServiceBusQueueTrigger: serviceBusTrigger
     ```
 
 3. You can test the HTTP functions locally by calling the endpoint, though the Service Bus functionality requires deployment to Azure for full testing.
@@ -117,110 +104,128 @@ You can initialize a project from this `azd` template in one of these ways:
 ## Run your app using Visual Studio Code
 
 1. Open the project root folder in Visual Studio Code.
-2. Open the `src` folder in the terminal within VS Code.
+2. Open the `src/OTelSample` folder in the terminal within VS Code.
 3. Press **Run/Debug (F5)** to run in the debugger. 
 4. The Azure Functions extension will automatically detect your function and start the local runtime.
 5. The function will start and be ready to receive Service Bus messages (though local testing requires an actual Service Bus connection).
 
 ## Source Code
 
-The function app is defined in [`src/function_app.py`](./src/function_app.py) and contains three functions that demonstrate distributed tracing across a complete request flow:
+The function app is defined in the `src/OTelSample` folder and contains three functions that demonstrate distributed tracing across a complete request flow:
 
 ### 1. First HTTP Function
-```python
-@app.function_name("first_http_function")
-@app.route(route="first_http_function", auth_level=func.AuthLevel.ANONYMOUS)
-def first_http_function(req: func.HttpRequest) -> func.HttpResponse:
-    logging.info('Python HTTP trigger function (first) processed a request.')
-    
-    # Call the second function
-    base_url = f"{req.url.split('/api/')[0]}/api"
-    second_function_url = f"{base_url}/second_http_function"
-    
-    response = requests.get(second_function_url)
-    second_function_result = response.text
-    
-    result = {
-        "message": "Hello from the first function!",
-        "second_function_response": second_function_result
-    }
-    
-    return func.HttpResponse(
-        json.dumps(result),
-        status_code=200,
-        mimetype="application/json"
-    )
+```csharp
+[Function("FirstHttpTrigger")]
+public async Task<IActionResult> Run(
+     [HttpTrigger(AuthorizationLevel.Anonymous, "get", "post")] HttpRequestData req)
+{
+    _logger.LogInformation("FirstHttpTrigger function processed a request.");
+
+    // Build base URI from the incoming request
+    var incomingUrl = req.Url.AbsoluteUri;
+    var baseUrl = $"{incomingUrl.Split("/api/")[0]}/api";
+    var targetUri = $"{baseUrl}/SecondHttpTrigger";
+
+    // Create HttpClient from factory
+    var client = _httpClientFactory.CreateClient();
+
+    // Call the second function
+    var response = await client.GetAsync(targetUri);
+    var content = await response.Content.ReadAsStringAsync();
+
+    return new OkObjectResult($"Called SecondHttpTrigger, status: {response.StatusCode}, content: {content}");
+}
 ```
 
 ### 2. Second HTTP Function
-```python
-@app.function_name("second_http_function")
-@app.route(route="second_http_function", auth_level=func.AuthLevel.ANONYMOUS)
-@app.service_bus_queue_output(arg_name="outputsbmsg", queue_name="%ServiceBusQueueName%",
-                              connection="ServiceBusConnection")
-def second_http_function(req: func.HttpRequest, outputsbmsg: func.Out[str]) -> func.HttpResponse:
-    logging.info('Python HTTP trigger function (second) processed a request.')
+```csharp
+[Function("SecondHttpTrigger")]
+public MultiResponse Run([HttpTrigger(AuthorizationLevel.Anonymous, "get", "post")] HttpRequestData req)
+{
+    _logger.LogInformation("SecondHttpTrigger function processed a request.");
 
-    message = "This is the second function responding."
-    
-    # Send a message to the Service Bus queue
-    queue_message = "Message from second HTTP function to trigger ServiceBus queue processing"
-    outputsbmsg.set(queue_message)
-    logging.info('Sent message to ServiceBus queue: %s', queue_message)
-    
-    return func.HttpResponse(
-        message,
-        status_code=200
-    )
+    return new MultiResponse
+    {
+        Messages = new string[] { "Hello" },
+        HttpResponse = req.CreateResponse(System.Net.HttpStatusCode.OK)
+    };
+}
+
+public class MultiResponse
+{
+    [ServiceBusOutput("%ServiceBusQueueName%", Connection = "ServiceBusConnection")]
+    public string[]? Messages { get; set; }
+
+    [HttpResult]
+    public HttpResponseData? HttpResponse { get; set; }
+}
 ```
 
 ### 3. Service Bus Queue Trigger
-```python
-@app.service_bus_queue_trigger(arg_name="azservicebus", queue_name="%ServiceBusQueueName%",
-                               connection="ServiceBusConnection") 
-def servicebus_queue_trigger(azservicebus: func.ServiceBusMessage):
-    logging.info('Python ServiceBus Queue trigger start processing a message: %s',
-                azservicebus.get_body().decode('utf-8'))
-    time.sleep(5)
-    logging.info('Python ServiceBus Queue trigger end processing a message')
+```csharp
+[Function(nameof(ServiceBusQueueTrigger))]
+public async Task Run(
+    [ServiceBusTrigger("%ServiceBusQueueName%", Connection = "ServiceBusConnection")]
+    ServiceBusReceivedMessage message,
+    ServiceBusMessageActions messageActions)
+{
+    _logger.LogInformation("Message ID: {id}", message.MessageId);
+    _logger.LogInformation("Message Body: {body}", message.Body);
+    _logger.LogInformation("Message Content-Type: {contentType}", message.ContentType);
+
+    // Complete the message
+    await messageActions.CompleteMessageAsync(message);
+}
 ```
 
 ### Distributed Tracing Flow
 This architecture creates a complete distributed tracing scenario:
 1. **First HTTP function** receives an HTTP request and calls the second HTTP function
 2. **Second HTTP function** responds and sends a message to Service Bus
-3. **Service Bus trigger** processes the message with a 5-second delay to simulate processing work
+3. **Service Bus trigger** processes the message
 
 Key aspects of the implementation:
 
-+ **OpenTelemetry integration**: The `host.json` file enables OpenTelemetry with `"telemetryMode": "OpenTelemetry"`
-+ **Function chaining**: The first function calls the second using HTTP requests
-+ **Service Bus integration**: The second function outputs to Service Bus, which triggers the third function
++ **OpenTelemetry integration**: The `Program.cs` file configures OpenTelemetry with Azure Monitor exporter
++ **Function chaining**: The first function calls the second using HttpClient with OpenTelemetry instrumentation
++ **Service Bus integration**: The second function outputs to Service Bus using output bindings, which triggers the third function
 + **Managed identity**: All Service Bus connections use managed identity instead of connection strings
-+ **Processing simulation**: The 5-second delay in the Service Bus trigger simulates message processing work
++ **.NET 8 Isolated Worker**: Uses the latest Azure Functions .NET Isolated Worker model for better performance and flexibility
 
-The function configuration in [`src/host.json`](./src/host.json) enables OpenTelemetry and configures Service Bus settings:
+The function configuration in [`src/OTelSample/host.json`](./src/OTelSample/host.json) enables OpenTelemetry:
 
 ```json
 {
   "version": "2.0",
   "telemetryMode": "OpenTelemetry",
-  "extensions": {
-    "serviceBus": {
-        "maxConcurrentCalls": 10
+  "logging": {
+    "OpenTelemetry": {
+      "logLevel": {
+        "Host.General": "Warning"
+      }
     }
-  },
-  "extensionBundle": {
-    "id": "Microsoft.Azure.Functions.ExtensionBundle",
-    "version": "[4.*, 5.0.0)"
   }
 }
 ```
 
+The OpenTelemetry configuration in [`src/OTelSample/Program.cs`](./src/OTelSample/Program.cs) sets up tracing with Azure Monitor:
+
+```csharp
+builder.Services.AddOpenTelemetry()    
+    .WithTracing(tracing =>
+    {
+        tracing.AddHttpClientInstrumentation();
+    });
+
+builder.Services.AddOpenTelemetry().UseAzureMonitorExporter();
+builder.Services.AddOpenTelemetry().UseFunctionsWorkerDefaults();
+```
+
 Key configuration aspects:
 + **OpenTelemetry**: `"telemetryMode": "OpenTelemetry"` enables distributed tracing across function calls
-+ **Service Bus concurrency**: `maxConcurrentCalls: 10` allows multiple messages to be processed concurrently
-+ **Dependencies**: The `requirements.txt` file includes `azure-monitor-opentelemetry` and `requests` packages for tracing and HTTP calls
++ **Azure Monitor Integration**: Azure Monitor exporter sends telemetry to Application Insights
++ **HTTP Instrumentation**: Automatically traces HTTP calls between functions
++ **Dependencies**: The `.csproj` file includes OpenTelemetry packages for tracing, HTTP instrumentation, and Azure Monitor integration
 
 ## Deploy to Azure
 
@@ -242,24 +247,24 @@ After deployment completes successfully, `azd` provides you with the URL endpoin
 
 ## Test the solution
 
-1. Once deployment is complete, you can test the distributed tracing functionality by calling the `first_http_function`:
+1. Once deployment is complete, you can test the distributed tracing functionality by calling the `FirstHttpTrigger`:
 
 2. **Call the first HTTP function**: Use the function URL provided after deployment to trigger the complete distributed tracing flow:
    ```
-   https://your-function-app.azurewebsites.net/api/first_http_function
+   https://your-function-app.azurewebsites.net/api/FirstHttpTrigger
    ```
 
 3. **View distributed tracing in Application Insights**: 
    - Navigate to your Application Insights resource in the Azure Portal
    - Open the "Application map" to see the distributed trace across all three functions
    - Check the "Transaction search" to find your request and see the complete trace timeline
-   - The trace will show: HTTP request → first_http_function → second_http_function → Service Bus message → servicebus_queue_trigger
+   - The trace will show: HTTP request → FirstHttpTrigger → SecondHttpTrigger → Service Bus message → ServiceBusQueueTrigger
 
 The Application Insights telemetry will show the complete distributed trace:
-- The HTTP request to `first_http_function`
-- The internal HTTP call to `second_http_function` 
+- The HTTP request to `FirstHttpTrigger`
+- The internal HTTP call to `SecondHttpTrigger` 
 - The Service Bus message being sent
-- The `servicebus_queue_trigger` processing the message through the VNet-secured Service Bus
+- The `ServiceBusQueueTrigger` processing the message through the VNet-secured Service Bus
 
 This demonstrates end-to-end distributed tracing across multiple Azure Functions with OpenTelemetry integration.
 
