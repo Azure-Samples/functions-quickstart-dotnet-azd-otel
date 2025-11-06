@@ -92,9 +92,9 @@ You can initialize a project from this `azd` template in one of these ways:
 
     ```
     Functions:
-        FirstHttpTrigger: [GET,POST] http://localhost:7071/api/FirstHttpTrigger
-        SecondHttpTrigger: [GET,POST] http://localhost:7071/api/SecondHttpTrigger
-        ServiceBusQueueTrigger: serviceBusTrigger
+        first_http_function: [GET,POST] http://localhost:7071/api/first_http_function
+        second_http_function: [GET,POST] http://localhost:7071/api/second_http_function
+        servicebus_queue_trigger: serviceBusTrigger
     ```
 
 3. You can test the HTTP functions locally by calling the endpoint, though the Service Bus functionality requires deployment to Azure for full testing.
@@ -115,16 +115,16 @@ The function app is defined in the `src/OTelSample` folder and contains three fu
 
 ### 1. First HTTP Function
 ```csharp
-[Function("FirstHttpTrigger")]
+[Function("first_http_function")]
 public async Task<IActionResult> Run(
      [HttpTrigger(AuthorizationLevel.Anonymous, "get", "post")] HttpRequestData req)
 {
-    _logger.LogInformation("FirstHttpTrigger function processed a request.");
+    _logger.LogInformation("first_http_function function processed a request.");
 
     // Build base URI from the incoming request
     var incomingUrl = req.Url.AbsoluteUri;
     var baseUrl = $"{incomingUrl.Split("/api/")[0]}/api";
-    var targetUri = $"{baseUrl}/SecondHttpTrigger";
+    var targetUri = $"{baseUrl}/second_http_function";
 
     // Create HttpClient from factory
     var client = _httpClientFactory.CreateClient();
@@ -133,16 +133,16 @@ public async Task<IActionResult> Run(
     var response = await client.GetAsync(targetUri);
     var content = await response.Content.ReadAsStringAsync();
 
-    return new OkObjectResult($"Called SecondHttpTrigger, status: {response.StatusCode}, content: {content}");
+    return new OkObjectResult($"Called second_http_function, status: {response.StatusCode}, content: {content}");
 }
 ```
 
 ### 2. Second HTTP Function
 ```csharp
-[Function("SecondHttpTrigger")]
+[Function("second_http_function")]
 public MultiResponse Run([HttpTrigger(AuthorizationLevel.Anonymous, "get", "post")] HttpRequestData req)
 {
-    _logger.LogInformation("SecondHttpTrigger function processed a request.");
+    _logger.LogInformation("second_http_function function processed a request.");
 
     return new MultiResponse
     {
@@ -163,7 +163,7 @@ public class MultiResponse
 
 ### 3. Service Bus Queue Trigger
 ```csharp
-[Function(nameof(ServiceBusQueueTrigger))]
+[Function("servicebus_queue_trigger")]
 public async Task Run(
     [ServiceBusTrigger("%ServiceBusQueueName%", Connection = "ServiceBusConnection")]
     ServiceBusReceivedMessage message,
@@ -247,24 +247,24 @@ After deployment completes successfully, `azd` provides you with the URL endpoin
 
 ## Test the solution
 
-1. Once deployment is complete, you can test the distributed tracing functionality by calling the `FirstHttpTrigger`:
+1. Once deployment is complete, you can test the distributed tracing functionality by calling the `first_http_function`:
 
 2. **Call the first HTTP function**: Use the function URL provided after deployment to trigger the complete distributed tracing flow:
    ```
-   https://your-function-app.azurewebsites.net/api/FirstHttpTrigger
+   https://your-function-app.azurewebsites.net/api/first_http_function
    ```
 
 3. **View distributed tracing in Application Insights**: 
    - Navigate to your Application Insights resource in the Azure Portal
    - Open the "Application map" to see the distributed trace across all three functions
    - Check the "Transaction search" to find your request and see the complete trace timeline
-   - The trace will show: HTTP request → FirstHttpTrigger → SecondHttpTrigger → Service Bus message → ServiceBusQueueTrigger
+   - The trace will show: HTTP request → first_http_function → second_http_function → Service Bus message → servicebus_queue_trigger
 
 The Application Insights telemetry will show the complete distributed trace:
-- The HTTP request to `FirstHttpTrigger`
-- The internal HTTP call to `SecondHttpTrigger` 
+- The HTTP request to `first_http_function`
+- The internal HTTP call to `second_http_function` 
 - The Service Bus message being sent
-- The `ServiceBusQueueTrigger` processing the message through the VNet-secured Service Bus
+- The `servicebus_queue_trigger` processing the message through the VNet-secured Service Bus
 
 This demonstrates end-to-end distributed tracing across multiple Azure Functions with OpenTelemetry integration.
 

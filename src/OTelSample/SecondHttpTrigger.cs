@@ -15,10 +15,10 @@ public class SecondHttpTrigger
         _logger = logger;
     }
 
-    [Function("SecondHttpTrigger")]
+    [Function("second_http_function")]
     public MultiResponse Run([HttpTrigger(AuthorizationLevel.Anonymous, "get", "post")] HttpRequestData req)
     {
-        _logger.LogInformation("SecondHttpTrigger function processed a request.");
+        _logger.LogInformation("second_http_function function processed a request.");
 
         return new MultiResponse
         {

@@ -15,7 +15,7 @@ public class ServiceBusQueueTrigger
         _logger = logger;
     }
 
-    [Function(nameof(ServiceBusQueueTrigger))]
+    [Function("servicebus_queue_trigger")]
     public async Task Run(
         [ServiceBusTrigger("%ServiceBusQueueName%", Connection = "ServiceBusConnection")]
         ServiceBusReceivedMessage message,

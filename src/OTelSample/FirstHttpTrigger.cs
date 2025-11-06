@@ -18,11 +18,11 @@ public class FirstHttpTrigger
         _httpClientFactory = httpClientFactory;
     }
 
-    [Function("FirstHttpTrigger")]
+    [Function("first_http_function")]
     public async Task<IActionResult> Run(
          [HttpTrigger(AuthorizationLevel.Anonymous, "get", "post")] HttpRequestData req)
     {
-        _logger.LogInformation("FirstHttpTrigger function processed a request.");
+        _logger.LogInformation("first_http_function function processed a request.");
 
         // Build base URI from the incoming request
         // Take the full incoming URL as string
@@ -31,7 +31,7 @@ public class FirstHttpTrigger
         var baseUrl = $"{incomingUrl.Split("/api/")[0]}/api";
 
         // Append the known route of the second function
-        var targetUri = $"{baseUrl}/SecondHttpTrigger";
+        var targetUri = $"{baseUrl}/second_http_function";
 
 
         // Create HttpClient from factory
@@ -41,6 +41,6 @@ public class FirstHttpTrigger
         var response = await client.GetAsync(targetUri);
         var content = await response.Content.ReadAsStringAsync();
 
-        return new OkObjectResult($"Called SecondHttpTrigger, status: {response.StatusCode}, content: {content}");
+        return new OkObjectResult($"Called second_http_function, status: {response.StatusCode}, content: {content}");
     }
 }
