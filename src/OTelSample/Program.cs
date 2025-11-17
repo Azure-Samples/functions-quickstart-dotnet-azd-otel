@@ -1,5 +1,5 @@
+using Azure.Identity;
 using Azure.Monitor.OpenTelemetry.Exporter;
-using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Builder;
 using Microsoft.Azure.Functions.Worker.OpenTelemetry;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,6 +15,7 @@ builder.Logging.AddFilter("Microsoft.AspNetCore.Routing.EndpointMiddleware", Log
 builder.Logging.AddFilter("Microsoft.AspNetCore.Mvc.Infrastructure.ObjectResultExecutor", LogLevel.None);
 builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.None);
 builder.Logging.AddFilter("System.Net.Http.HttpClient.Default", LogLevel.None);
+builder.Logging.AddFilter("System.Net.Http.HttpClient.CallInvokerExtractor", LogLevel.None);
 
 builder.Logging.AddOpenTelemetry(logging =>
 {
@@ -28,7 +29,20 @@ builder.Services.AddOpenTelemetry()
         tracing.AddHttpClientInstrumentation();
     });
 
-builder.Services.AddOpenTelemetry().UseAzureMonitorExporter();
+// Get the client ID for the user-assigned managed identity from environment variables
+var clientId = Environment.GetEnvironmentVariable("AzureWebJobsStorage__clientId");
+
+var credentialOptions = new DefaultAzureCredentialOptions
+{
+    ManagedIdentityClientId = clientId
+};
+
+var credential = new DefaultAzureCredential(credentialOptions);
+
+builder.Services.AddOpenTelemetry().UseAzureMonitorExporter(options =>
+{
+    options.Credential = credential;
+});
 builder.Services.AddOpenTelemetry().UseFunctionsWorkerDefaults();
 
 // To send telemetry to an OTLP endpoint, uncomment the following line and add OTEL_EXPORTER_OTLP_ENDPOINT and OTEL_EXPORTER_OTLP_HEADERS environment variables

@@ -1,5 +1,3 @@
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
 using Microsoft.Extensions.Logging;
@@ -20,10 +18,13 @@ public class SecondHttpTrigger
     {
         _logger.LogInformation("second_http_function function processed a request.");
 
+        var response = req.CreateResponse(System.Net.HttpStatusCode.OK);
+        response.WriteStringAsync("Hello from second_http_function!");
+
         return new MultiResponse
         {
             Messages = new string[] { "Hello" },
-            HttpResponse = req.CreateResponse(System.Net.HttpStatusCode.OK)
+            HttpResponse = response
         };
     }
 }
