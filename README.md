@@ -27,7 +27,7 @@ This sample demonstrates distributed tracing across multiple Azure Functions wit
 
 ## Prerequisites
 
-+ [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
++ [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 + [Azure Functions Core Tools](https://learn.microsoft.com/azure/azure-functions/functions-run-local?tabs=v4%2Clinux%2Ccsharp%2Cportal%2Cbash#install-the-azure-functions-core-tools)
 + To use Visual Studio Code to run and debug locally:
   + [Visual Studio Code](https://code.visualstudio.com/)
@@ -190,7 +190,7 @@ Key aspects of the implementation:
 + **Function chaining**: The first function calls the second using HttpClient with OpenTelemetry instrumentation
 + **Service Bus integration**: The second function outputs to Service Bus using output bindings, which triggers the third function
 + **Managed identity**: All Service Bus connections use managed identity instead of connection strings
-+ **.NET 8 Isolated Worker**: Uses the latest Azure Functions .NET Isolated Worker model for better performance and flexibility
++ **.NET 10 isolated worker**: Uses the latest Azure Functions .NET isolated worker model for better performance and flexibility
 
 The function configuration in [`src/OTelSample/host.json`](./src/OTelSample/host.json) enables OpenTelemetry:
 
